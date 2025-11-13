@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركز موارد قواعد البيانات الموزعة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a237e;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 40px;
+        }
+
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .file-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border-right: 5px solid;
+        }
+
+        .file-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .file-card.pdf {
+            border-color: #e74c3c;
+        }
+
+        .file-card.html {
+            border-color: #3498db;
+        }
+
+        .file-card.markdown {
+            border-color: #2ecc71;
+        }
+
+        .file-card.text {
+            border-color: #f39c12;
+        }
+
+        .file-icon {
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .file-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .file-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .file-size {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .download-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .features {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+
+        .features h3 {
+            color: #1a237e;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .features ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .features li {
+            padding: 8px 0;
+            padding-right: 25px;
+            position: relative;
+        }
+
+        .features li:before {
+            content: "✅";
+            position: absolute;
+            right: 0;
+        }
+
+        .study-plan {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .study-plan h3 {
+            color: #0d47a1;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5em;
+        }
+
+        .day-plan {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-right: 4px solid #2196F3;
+        }
+
+        .day-plan h4 {
+            color: #1976D2;
+            margin-bottom: 10px;
+        }
+
+        .tips {
+            background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 3px solid #fbc02d;
+        }
+
+        .tips h3 {
+            color: #f57f17;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .mnemonic-box {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            border: 3px solid #e17055;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 30px 0;
+            font-size: 1.3em;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .file-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗺️ مركز موارد قواعد البيانات الموزعة</h1>
+        <p class="subtitle">📚 Distributed Database Learning Resources Center</p>
+
+        <div class="features">
+            <h3>✨ ما الذي ستجده هنا؟</h3>
+            <ul>
+                <li>خارطة ذهنية شاملة بتقنيات الحفظ السريع</li>
+                <li>ملفات بصيغات متعددة تناسب جميع أساليب التعلم</li>
+                <li>اختبارات تفاعلية لتقييم مستواك</li>
+                <li>أمثلة عملية وأكواد SQL جاهزة</li>
+                <li>تقنيات FARCE و RAIN للحفظ السريع</li>
+                <li>خطة دراسية مقترحة للنجاح</li>
+            </ul>
+        </div>
+
+        <h2 style="text-align: center; color: #1a237e; margin: 40px 0 20px;">📁 الملفات المتاحة</h2>
+
+        <div class="file-grid">
+            <!-- PDF File -->
+            <div class="file-card pdf">
+                <div class="file-icon">📄</div>
+                <div class="file-title">PDF - الخارطة البصرية</div>
+                <div class="file-description">
+                    ملف PDF احترافي بتصميم جذاب وجداول منظمة. مثالي للطباعة والمراجعة على الأجهزة اللوحية.
+                </div>
+                <div class="file-size">📦 الحجم: 15 KB | 📄 17 صفحة</div>
+                <a href="Distributed_Database_MindMap_Visual.pdf" class="download-btn" download>
+                    ⬇️ تحميل ملف PDF
+                </a>
+            </div>
+
+            <!-- HTML Interactive -->
+            <div class="file-card html">
+                <div class="file-icon">🌐</div>
+                <div class="file-title">HTML - الخارطة التفاعلية</div>
+                <div class="file-description">
+                    صفحة ويب تفاعلية مع اختبارات وقوائم تحقق. يعمل على جميع الأجهزة بدون إنترنت!
+                </div>
+                <div class="file-size">📦 الحجم: 39 KB | 🎯 تفاعلي</div>
+                <a href="Distributed_Database_Interactive.html" class="download-btn">
+                    🚀 فتح الخارطة التفاعلية
+                </a>
+            </div>
+
+            <!-- Markdown File -->
+            <div class="file-card markdown">
+                <div class="file-icon">📖</div>
+                <div class="file-title">Markdown - الدليل الشامل</div>
+                <div class="file-description">
+                    خارطة ذهنية تفصيلية بصيغة Markdown. تحتوي على 20 قسماً رئيسياً مع أمثلة وتمارين.
+                </div>
+                <div class="file-size">📦 الحجم: 22 KB | 📚 شامل</div>
+                <a href="Distributed_Database_MindMap.md" class="download-btn" download>
+                    ⬇️ تحميل ملف Markdown
+                </a>
+            </div>
+
+            <!-- Text File -->
+            <div class="file-card text">
+                <div class="file-icon">📝</div>
+                <div class="file-title">TXT - المرجع السريع</div>
+                <div class="file-description">
+                    دليل نصي مختصر للمراجعة السريعة. مثالي قبل الامتحان مباشرة ولنسخ المعلومات.
+                </div>
+                <div class="file-size">📦 الحجم: 23 KB | ⚡ سريع</div>
+                <a href="Quick_Reference_Guide.txt" class="download-btn" download>
+                    ⬇️ تحميل المرجع السريع
+                </a>
+            </div>
+
+            <!-- README -->
+            <div class="file-card markdown">
+                <div class="file-icon">📋</div>
+                <div class="file-title">README - دليل الاستخدام</div>
+                <div class="file-description">
+                    دليل شامل لكيفية استخدام جميع الملفات بفعالية مع خطة دراسية مقترحة.
+                </div>
+                <div class="file-size">📦 الحجم: 10 KB | 📘 إرشادي</div>
+                <a href="README_FILES.md" class="download-btn" download>
+                    ⬇️ تحميل دليل الاستخدام
+                </a>
+            </div>
+        </div>
+
+        <!-- Mnemonics Box -->
+        <div class="mnemonic-box">
+            🧠 تقنيات الحفظ السريع<br><br>
+            <span style="font-size: 1.5em;">F.A.R.C.E</span> = المزايا الخمسة<br>
+            <span style="font-size: 1.5em;">R.A.I.N</span> = المتطلبات الأربعة<br><br>
+            تذكر: "عائلة واحدة" للمتجانس، "أمم متحدة" للمختلط!
+        </div>
+
+        <!-- Study Plan -->
+        <div class="study-plan">
+            <h3>📅 خطة الدراسة المقترحة (7 أيام)</h3>
+
+            <div class="day-plan">
+                <h4>📖 اليوم 1-2: الفهم العميق</h4>
+                <p>• اقرأ الدليل الشامل (Markdown/PDF) بالكامل<br>
+                   • دون ملاحظاتك الخاصة<br>
+                   • ركز على المفاهيم الأساسية</p>
+            </div>
+
+            <div class="day-plan">
+                <h4>🎯 اليوم 3-4: التطبيق والممارسة</h4>
+                <p>• استخدم الخارطة التفاعلية (HTML)<br>
+                   • حل جميع الأسئلة التفاعلية<br>
+                   • مارس كتابة أكواد SQL</p>
+            </div>
+
+            <div class="day-plan">
+                <h4>🔄 اليوم 5-6: المراجعة والترسيخ</h4>
+                <p>• راجع المرجع السريع (TXT) يومياً<br>
+                   • استخدم تقنية Spaced Repetition<br>
+                   • اشرح المفاهيم لشخص آخر</p>
+            </div>
+
+            <div class="day-plan">
+                <h4>✅ اليوم 7: الاختبار النهائي</h4>
+                <p>• تحقق من جميع قوائم المراجعة<br>
+                   • حل الأسئلة بدون النظر للإجابات<br>
+                   • مراجعة نهائية للنقاط الأساسية</p>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="tips">
+            <h3>💡 نصائح ذهبية للنجاح</h3>
+            <ul style="list-style: none; padding: 0;">
+                <li style="padding: 8px 0;">⏰ استخدم تقنية Pomodoro (25 دقيقة + 5 دقائق راحة)</li>
+                <li style="padding: 8px 0;">✍️ اكتب الملاحظات بيدك لتعزيز الحفظ</li>
+                <li style="padding: 8px 0;">🗣️ اشرح المفاهيم بصوت عالٍ (تقنية Feynman)</li>
+                <li style="padding: 8px 0;">🎨 ارسم مخططات ذهنية خاصة بك</li>
+                <li style="padding: 8px 0;">🔄 راجع المادة بانتظام (لا تؤجل للنهاية)</li>
+                <li style="padding: 8px 0;">💻 مارس كتابة أكواد SQL بنفسك</li>
+                <li style="padding: 8px 0;">👥 ناقش المادة مع زملائك</li>
+            </ul>
+        </div>
+
+        <!-- Key Concepts -->
+        <div style="background: linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%); padding: 25px; border-radius: 15px; margin: 30px 0;">
+            <h3 style="color: #3f51b5; text-align: center; margin-bottom: 20px;">🎯 المفاهيم الأساسية</h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                <div style="background: white; padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2em;">🏠</div>
+                    <strong>Local</strong><br>
+                    <small>قاعدة محلية</small>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2em;">🌍</div>
+                    <strong>Remote</strong><br>
+                    <small>قاعدة بعيدة</small>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2em;">🌐</div>
+                    <strong>Distributed</strong><br>
+                    <small>قواعد موزعة</small>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2em;">🔗</div>
+                    <strong>Links</strong><br>
+                    <small>الروابط</small>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2em;">🎭</div>
+                    <strong>Transparency</strong><br>
+                    <small>الشفافية</small>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2em;">🔄</div>
+                    <strong>Transactions</strong><br>
+                    <small>المعاملات</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 30px 0;">
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                <div style="font-size: 2em; font-weight: bold;">5</div>
+                <div>ملفات شاملة</div>
+            </div>
+            <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                <div style="font-size: 2em; font-weight: bold;">20+</div>
+                <div>موضوع رئيسي</div>
+            </div>
+            <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                <div style="font-size: 2em; font-weight: bold;">100+</div>
+                <div>نقطة مهمة</div>
+            </div>
+            <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                <div style="font-size: 2em; font-weight: bold;">50+</div>
+                <div>أمثلة عملية</div>
+            </div>
+        </div>
+
+        <!-- Success Message -->
+        <div class="success-message">
+            ╔═══════════════════════════════════════════╗<br>
+            ║  🎯 تذكر دائماً:  ║<br><br>
+            ║  التكرار + الفهم + التطبيق = 💡 الإتقان  ║<br><br>
+            ║  "Practice Makes Perfect"  ║<br><br>
+            ║  🌟 بالتوفيق في دراستك! 🌟  ║<br>
+            ╚═══════════════════════════════════════════╝
+        </div>
+
+        <div style="text-align: center; color: #999; margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0;">
+            <p>📅 تم الإعداد بواسطة تقنيات الذكاء الاصطناعي | ✍️ 2025</p>
+            <p>🎓 مصمم خصيصاً للطلاب باستخدام تقنيات الحفظ السريع والفهم العميق</p>
+        </div>
+    </div>
+
+    <script>
+        // Add smooth scroll behavior
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Add animation on scroll
+        window.addEventListener('scroll', function() {
+            const cards = document.querySelectorAll('.file-card');
+            cards.forEach(card => {
+                const cardPosition = card.getBoundingClientRect().top;
+                const screenPosition = window.innerHeight / 1.3;
+
+                if(cardPosition < screenPosition) {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }
+            });
+        });
+
+        // Initial state for cards
+        document.querySelectorAll('.file-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.5s ease';
+        });
+    </script>
+</body>
+</html>

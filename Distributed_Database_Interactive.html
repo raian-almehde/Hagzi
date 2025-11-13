@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خارطة ذهنية تفاعلية - قواعد البيانات الموزعة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.8;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a237e;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #0d47a1;
+            margin: 30px 0 15px;
+            padding: 10px;
+            background: linear-gradient(90deg, #e3f2fd 0%, #bbdefb 100%);
+            border-right: 5px solid #1565c0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        h2:hover {
+            background: linear-gradient(90deg, #bbdefb 0%, #90caf9 100%);
+            transform: translateX(-5px);
+        }
+
+        h3 {
+            color: #1565c0;
+            margin: 20px 0 10px;
+            font-size: 1.3em;
+        }
+
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .collapsible-content.active {
+            max-height: 5000px;
+        }
+
+        .card {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-right: 4px solid #2196F3;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #fef445 0%, #fef445 100%);
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .code-block {
+            background: #263238;
+            color: #aed581;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .icon-box {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            text-align: center;
+            font-size: 24px;
+            margin-left: 10px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        table tr:hover {
+            background: #e3f2fd;
+        }
+
+        .mnemonic {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-right: 5px solid #e17055;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-item {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .comparison-item:hover {
+            transform: scale(1.05);
+        }
+
+        .type-local {
+            background: linear-gradient(135deg, #a8e6cf 0%, #7ed6df 100%);
+        }
+
+        .type-remote {
+            background: linear-gradient(135deg, #ffccf9 0%, #ff9ff3 100%);
+        }
+
+        .type-distributed {
+            background: linear-gradient(135deg, #feca57 0%, #ff9ff3 100%);
+        }
+
+        .quiz-section {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .quiz-button {
+            background: #2196F3;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+
+        .quiz-button:hover {
+            background: #1976D2;
+        }
+
+        .answer {
+            display: none;
+            background: #c8e6c9;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-right: 4px solid #4caf50;
+        }
+
+        .flowchart {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .flow-node {
+            display: inline-block;
+            padding: 15px 25px;
+            margin: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .node-concept {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .node-type {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .node-operation {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .arrow {
+            display: inline-block;
+            font-size: 24px;
+            color: #666;
+            margin: 0 10px;
+        }
+
+        .checklist {
+            background: #fff9c4;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .checklist label {
+            display: block;
+            padding: 8px;
+            margin: 5px 0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .checklist label:hover {
+            background: #fff59d;
+        }
+
+        .checklist input[type="checkbox"] {
+            margin-left: 10px;
+            transform: scale(1.3);
+            cursor: pointer;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 30px 0;
+            font-size: 1.3em;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .collapsible-content {
+                max-height: none !important;
+            }
+        }
+
+        .toggle-all {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .toggle-all button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .toggle-all button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗺️ خارطة ذهنية تفاعلية</h1>
+        <h1 style="font-size: 1.8em; color: #667eea;">قواعد البيانات الموزعة</h1>
+        <p style="text-align: center; color: #666; margin-bottom: 30px; font-size: 1.1em;">
+            💡 تقنيات حديثة للحفظ السريع والفهم العميق
+        </p>
+
+        <div class="toggle-all">
+            <button onclick="toggleAll()">📖 فتح/إغلاق جميع الأقسام</button>
+        </div>
+
+        <!-- Section 1: Core Concept -->
+        <h2 onclick="toggleSection(this)">🎯 1. المفهوم الأساسي (Core Concept)</h2>
+        <div class="collapsible-content">
+            <div class="card">
+                <div class="flowchart">
+                    <div class="flow-node node-concept">قواعد البيانات الموزعة</div>
+                    <div class="arrow">⇩</div>
+                    <div>
+                        <div class="flow-node" style="background: #a8e6cf;">مجموعة بيانات متصلة منطقياً</div>
+                        <span class="arrow">+</span>
+                        <div class="flow-node" style="background: #ffd3b6;">موزعة فيزيائياً على مواقع متعددة</div>
+                    </div>
+                </div>
+
+                <div class="mnemonic">
+                    💭 تذكر: <span class="highlight">"قلب واحد، أجساد متعددة"</span><br>
+                    البيانات تبدو كوحدة واحدة لكنها موزعة على مواقع متعددة
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Database Types -->
+        <h2 onclick="toggleSection(this)">🏗️ 2. أنواع قواعد البيانات (Database Types)</h2>
+        <div class="collapsible-content">
+            <div class="comparison-grid">
+                <div class="comparison-item type-local">
+                    <div class="icon-box">🏠</div>
+                    <h3>محلية Local</h3>
+                    <p><strong>الموقع:</strong> نفس المكان</p>
+                    <p><strong>السرعة:</strong> ⚡⚡⚡</p>
+                    <p><strong>تذكر:</strong> L = في <span class="highlight">مكانك</span></p>
+                </div>
+                <div class="comparison-item type-remote">
+                    <div class="icon-box">🌍</div>
+                    <h3>بعيدة Remote</h3>
+                    <p><strong>الموقع:</strong> مكان بعيد</p>
+                    <p><strong>السرعة:</strong> ⚡⚡</p>
+                    <p><strong>تذكر:</strong> R = <span class="highlight">بعيدة</span> عنك</p>
+                </div>
+                <div class="comparison-item type-distributed">
+                    <div class="icon-box">🌐</div>
+                    <h3>موزعة Distributed</h3>
+                    <p><strong>الموقع:</strong> أماكن متعددة</p>
+                    <p><strong>السرعة:</strong> ⚡ (حسب الشبكة)</p>
+                    <p><strong>تذكر:</strong> D = <span class="highlight">منتشرة</span> في كل مكان</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Classifications -->
+        <h2 onclick="toggleSection(this)">🎨 3. التصنيفات (Classifications)</h2>
+        <div class="collapsible-content">
+            <table>
+                <tr>
+                    <th>النوع</th>
+                    <th>الوصف</th>
+                    <th>مثال</th>
+                    <th>الإدارة</th>
+                    <th>تذكر كـ</th>
+                </tr>
+                <tr style="background: #c8e6c9;">
+                    <td><strong>🟢 Homogeneous<br>متجانس</strong></td>
+                    <td>نفس نظام DBMS في كل مكان</td>
+                    <td>Oracle + Oracle + Oracle</td>
+                    <td>✅ سهل</td>
+                    <td><strong>"عائلة واحدة"</strong><br>كل الأفراد متشابهون</td>
+                </tr>
+                <tr style="background: #ffcdd2;">
+                    <td><strong>🔴 Heterogeneous<br>مختلط</strong></td>
+                    <td>أنظمة DBMS مختلفة</td>
+                    <td>Oracle + MySQL + SQL Server</td>
+                    <td>⚠️ صعب</td>
+                    <td><strong>"أمم متحدة"</strong><br>يحتاج مترجم</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Section 4: Benefits (FARCE) -->
+        <h2 onclick="toggleSection(this)">💪 4. المزايا الرئيسية (Key Benefits)</h2>
+        <div class="collapsible-content">
+            <div class="mnemonic" style="font-size: 1.5em; text-align: center;">
+                تذكر بـ: <span class="highlight">F A R C E</span>
+            </div>
+
+            <table>
+                <tr>
+                    <th>الحرف</th>
+                    <th>الميزة</th>
+                    <th>الشرح</th>
+                    <th>الرمز</th>
+                </tr>
+                <tr>
+                    <td><strong style="font-size: 2em; color: #e74c3c;">F</strong></td>
+                    <td><strong>Fault Tolerance</strong><br>تحمل الأخطاء</td>
+                    <td>النظام يستمر حتى لو تعطل جزء منه</td>
+                    <td style="font-size: 2em;">💪</td>
+                </tr>
+                <tr>
+                    <td><strong style="font-size: 2em; color: #3498db;">A</strong></td>
+                    <td><strong>Availability</strong><br>التوافرية</td>
+                    <td>البيانات متاحة دائماً</td>
+                    <td style="font-size: 2em;">✅</td>
+                </tr>
+                <tr>
+                    <td><strong style="font-size: 2em; color: #2ecc71;">R</strong></td>
+                    <td><strong>Reliability</strong><br>الموثوقية</td>
+                    <td>بيانات موثوقة ومتسقة</td>
+                    <td style="font-size: 2em;">🔒</td>
+                </tr>
+                <tr>
+                    <td><strong style="font-size: 2em; color: #f39c12;">C</strong></td>
+                    <td><strong>Control</strong><br>التحكم</td>
+                    <td>تحكم محلي مع وصول عالمي</td>
+                    <td style="font-size: 2em;">🎛️</td>
+                </tr>
+                <tr>
+                    <td><strong style="font-size: 2em; color: #9b59b6;">E</strong></td>
+                    <td><strong>Efficiency</strong><br>الكفاءة</td>
+                    <td>أداء سريع ومحسّن</td>
+                    <td style="font-size: 2em;">⚡</td>
+                </tr>
+            </table>
+
+            <div class="card">
+                <h3>🏥 مثال عملي: نظام مستشفى</h3>
+                <p><strong>مستشفى بـ 3 فروع:</strong></p>
+                <ul>
+                    <li>🚑 فرع 1: قسم الطوارئ</li>
+                    <li>📸 فرع 2: قسم الأشعة</li>
+                    <li>🧪 فرع 3: قسم التحاليل</li>
+                </ul>
+                <p style="color: #27ae60; font-weight: bold; margin-top: 10px;">
+                    ✅ إذا تعطل فرع واحد، الفروع الأخرى تستمر في العمل!
+                </p>
+            </div>
+        </div>
+
+        <!-- Section 5: Database Links -->
+        <h2 onclick="toggleSection(this)">🔗 5. روابط قواعد البيانات (Database Links)</h2>
+        <div class="collapsible-content">
+            <div class="card">
+                <div class="flowchart">
+                    <div class="flow-node" style="background: #3498db; color: white;">قاعدة A</div>
+                    <span class="arrow">═══╡🌉╞═══</span>
+                    <div class="flow-node" style="background: #e74c3c; color: white;">قاعدة B</div>
+                    <p style="margin-top: 15px; font-weight: bold;">Database Link = جسر اتصال بين قاعدتين</p>
+                </div>
+            </div>
+
+            <h3>📌 أنواع الروابط:</h3>
+
+            <div class="card">
+                <h4>1️⃣ الرابط المباشر (Direct Connection)</h4>
+                <div class="code-block">
+SELECT * FROM Dept@sales;
+                </div>
+                <p><strong>تذكر:</strong> مثل الاتصال الهاتفي المباشر 📞</p>
+            </div>
+
+            <div class="card">
+                <h4>2️⃣ الرابط غير المباشر (Indirect Connection)</h4>
+                <div class="code-block">
+SELECT * FROM emp@Sales;
+                </div>
+                <p><strong>تذكر:</strong> مثل الاتصال عبر سنترال ☎️</p>
+            </div>
+
+            <h3>🏗️ إنشاء رابط:</h3>
+            <div class="code-block">
+CREATE DATABASE LINK sales.us.americas.acme.com
+USING 'sales_us';
+            </div>
+
+            <div class="card">
+                <h4>📋 المكونات الأساسية للرابط:</h4>
+                <ol>
+                    <li>✅ اسم الرابط (Link Name)</li>
+                    <li>✅ بيانات الاعتماد (Credentials)</li>
+                    <li>✅ عنوان القاعدة (Database Address)</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Section 6: Transparency -->
+        <h2 onclick="toggleSection(this)">🎭 6. الشفافية (Transparency)</h2>
+        <div class="collapsible-content">
+            <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h3 style="color: white;">💡 المفهوم الأساسي:</h3>
+                <p style="font-size: 1.2em;">الشفافية = إخفاء التعقيد عن المستخدم</p>
+                <p style="font-size: 1.1em;">Transparency = User doesn't see complexity</p>
+            </div>
+
+            <table>
+                <tr>
+                    <th>ما يراه المستخدم 👤</th>
+                    <th>الواقع الفعلي 💻</th>
+                </tr>
+                <tr>
+                    <td>قاعدة بيانات واحدة</td>
+                    <td>10 قواعد موزعة حول العالم! 🌍</td>
+                </tr>
+                <tr>
+                    <td>استعلام SQL بسيط</td>
+                    <td>تنسيق معقد بين خوادم متعددة</td>
+                </tr>
+                <tr>
+                    <td><code>SELECT * FROM employees;</code></td>
+                    <td>يبحث في 5 خوادم + يدمج النتائج</td>
+                </tr>
+            </table>
+
+            <div class="mnemonic">
+                🎩 تذكر: <span class="highlight">"الساحر يخفي الحيل"</span><br>
+                المستخدم يرى السحر فقط، لا الأدوات المعقدة خلف الكواليس!
+            </div>
+        </div>
+
+        <!-- Section 7: Operations -->
+        <h2 onclick="toggleSection(this)">💾 7. أنواع العمليات (Operations)</h2>
+        <div class="collapsible-content">
+            <table>
+                <tr>
+                    <th>العملية</th>
+                    <th>الموقع</th>
+                    <th>الهدف</th>
+                    <th>مثال SQL</th>
+                    <th>الرمز</th>
+                </tr>
+                <tr style="background: #e1f5ff;">
+                    <td><strong>Remote Query</strong><br>استعلام بعيد</td>
+                    <td>قاعدة واحدة بعيدة</td>
+                    <td>جلب بيانات</td>
+                    <td><code>SELECT * FROM dept@sales;</code></td>
+                    <td style="font-size: 2em;">🔍</td>
+                </tr>
+                <tr style="background: #fff3e0;">
+                    <td><strong>Remote Update</strong><br>تحديث بعيد</td>
+                    <td>قاعدة واحدة بعيدة</td>
+                    <td>تعديل بيانات</td>
+                    <td><code>UPDATE dept@sales SET...</code></td>
+                    <td style="font-size: 2em;">✏️</td>
+                </tr>
+                <tr style="background: #f3e5f5;">
+                    <td><strong>Distributed Query</strong><br>استعلام موزع</td>
+                    <td>عدة قواعد</td>
+                    <td>دمج بيانات</td>
+                    <td><code>SELECT * FROM emp, dept@sales</code></td>
+                    <td style="font-size: 2em;">📊</td>
+                </tr>
+                <tr style="background: #e8f5e9;">
+                    <td><strong>Distributed Update</strong><br>تحديث موزع</td>
+                    <td>عدة قواعد</td>
+                    <td>تعديل متعدد</td>
+                    <td><code>BEGIN...UPDATE...END;</code></td>
+                    <td style="font-size: 2em;">🔄</td>
+                </tr>
+            </table>
+
+            <div class="card">
+                <h3>💰 مثال عملي: تحويل مالي</h3>
+                <div class="code-block">
+BEGIN
+    -- خصم من حساب A (بنك القاهرة)
+    UPDATE accounts@cairo
+    SET balance = balance - 1000;
+
+    -- إضافة لحساب B (بنك الرياض)
+    UPDATE accounts@riyadh
+    SET balance = balance + 1000;
+COMMIT;
+                </div>
+                <p style="color: #e74c3c; font-weight: bold;">
+                    ⚠️ المبدأ: إما تنفذ كلها أو لا شيء (All or Nothing)
+                </p>
+            </div>
+        </div>
+
+        <!-- Section 8: Requirements (RAIN) -->
+        <h2 onclick="toggleSection(this)">🌧️ 8. المتطلبات الأساسية (Requirements - RAIN)</h2>
+        <div class="collapsible-content">
+            <div class="mnemonic" style="font-size: 1.5em; text-align: center;">
+                تذكر بـ: <span class="highlight">R A I N</span> ☔
+            </div>
+
+            <table>
+                <tr>
+                    <th>الحرف</th>
+                    <th>المتطلب</th>
+                    <th>الشرح</th>
+                    <th>الرمز</th>
+                </tr>
+                <tr>
+                    <td><strong style="font-size: 2em;">R</strong></td>
+                    <td><strong>Replication</strong><br>النسخ المتماثل</td>
+                    <td>نسخ متعددة للنسخ الاحتياطي</td>
+                    <td style="font-size: 2em;">📋</td>
+                </tr>
+                <tr>
+                    <td><strong style="font-size: 2em;">A</strong></td>
+                    <td><strong>Autonomy</strong><br>الاستقلالية</td>
+                    <td>استقلالية محلية لكل قاعدة</td>
+                    <td style="font-size: 2em;">🔓</td>
+                </tr>
+                <tr>
+                    <td><strong style="font-size: 2em;">I</strong></td>
+                    <td><strong>Integration</strong><br>التكامل</td>
+                    <td>اتصال سلس بين القواعد</td>
+                    <td style="font-size: 2em;">🔗</td>
+                </tr>
+                <tr>
+                    <td><strong style="font-size: 2em;">N</strong></td>
+                    <td><strong>Naming</strong><br>التسمية الفريدة</td>
+                    <td>اسم فريد لكل قاعدة بيانات</td>
+                    <td style="font-size: 2em;">📛</td>
+                </tr>
+            </table>
+
+            <div class="card">
+                <h3>📛 صيغة التسمية العالمية:</h3>
+                <div class="code-block">
+[database].[domain].[region].[organization]
+
+مثال:
+sales.us.americas.acme_auto.com
+  ↓    ↓     ↓         ↓
+ DB  Country Region   Org
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 9: User Categories -->
+        <h2 onclick="toggleSection(this)">👥 9. الفئات المستخدمة (User Categories)</h2>
+        <div class="collapsible-content">
+            <table>
+                <tr>
+                    <th>الدور</th>
+                    <th>المسؤوليات</th>
+                    <th>مستوى الوصول</th>
+                    <th>الرمز</th>
+                </tr>
+                <tr>
+                    <td><strong>DBA<br>(مدير قواعد البيانات)</strong></td>
+                    <td>إنشاء الروابط<br>إدارة الصلاحيات<br>النسخ الاحتياطي</td>
+                    <td>🔓 تحكم كامل</td>
+                    <td style="font-size: 2em;">🔧</td>
+                </tr>
+                <tr>
+                    <td><strong>Designer<br>(المصمم)</strong></td>
+                    <td>تصميم الجداول<br>تحديد العلاقات<br>التطبيع</td>
+                    <td>📝 التصميم</td>
+                    <td style="font-size: 2em;">🎨</td>
+                </tr>
+                <tr>
+                    <td><strong>End User<br>(المستخدم النهائي)</strong></td>
+                    <td>الاستعلامات<br>التقارير<br>إدخال البيانات</td>
+                    <td>📖 قراءة/كتابة</td>
+                    <td style="font-size: 2em;">👤</td>
+                </tr>
+                <tr>
+                    <td><strong>Systems Analyst<br>(محلل النظم)</strong></td>
+                    <td>تحليل المتطلبات<br>التخطيط</td>
+                    <td>📊 التخطيط</td>
+                    <td style="font-size: 2em;">💼</td>
+                </tr>
+                <tr>
+                    <td><strong>Programmer<br>(المبرمج)</strong></td>
+                    <td>كتابة التطبيقات<br>الاستعلامات المعقدة</td>
+                    <td>⌨️ التطوير</td>
+                    <td style="font-size: 2em;">💻</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Section 10: Memory Techniques -->
+        <h2 onclick="toggleSection(this)">🧠 10. تقنيات الحفظ السريع (Memory Techniques)</h2>
+        <div class="collapsible-content">
+            <h3>🎨 الربط بالصور:</h3>
+            <table>
+                <tr>
+                    <th>المفهوم</th>
+                    <th>الصورة البصرية</th>
+                    <th>الربط الذهني</th>
+                </tr>
+                <tr>
+                    <td><strong>Distributed</strong></td>
+                    <td style="font-size: 3em;">🌍</td>
+                    <td>خريطة العالم = منتشر في كل مكان</td>
+                </tr>
+                <tr>
+                    <td><strong>Link</strong></td>
+                    <td style="font-size: 3em;">🌉</td>
+                    <td>الجسر = يربط بين ضفتين</td>
+                </tr>
+                <tr>
+                    <td><strong>Transparency</strong></td>
+                    <td style="font-size: 3em;">👻</td>
+                    <td>الشبح = شفاف وغير مرئي</td>
+                </tr>
+                <tr>
+                    <td><strong>Remote</strong></td>
+                    <td style="font-size: 3em;">🚀</td>
+                    <td>الصاروخ = يذهب لمكان بعيد</td>
+                </tr>
+                <tr>
+                    <td><strong>Query</strong></td>
+                    <td style="font-size: 3em;">🔍</td>
+                    <td>العدسة المكبرة = البحث والاستعلام</td>
+                </tr>
+            </table>
+
+            <div class="mnemonic">
+                ✨ <strong>FARCE</strong> = 💪✅🔒🎛️⚡ (Fault-Availability-Reliability-Control-Efficiency)<br>
+                ☔ <strong>RAIN</strong> = 📋🔓🔗📛 (Replication-Autonomy-Integration-Naming)
+            </div>
+        </div>
+
+        <!-- Section 11: Interactive Quiz -->
+        <h2 onclick="toggleSection(this)">📝 11. اختبر نفسك (Interactive Quiz)</h2>
+        <div class="collapsible-content">
+            <div class="quiz-section">
+                <h3>السؤال 1: ما الفرق بين Homogeneous و Heterogeneous؟</h3>
+                <button class="quiz-button" onclick="toggleAnswer('answer1')">إظهار الإجابة</button>
+                <div class="answer" id="answer1">
+                    ✅ <strong>Homogeneous:</strong> نفس نظام DBMS في كل المواقع (مثل: Oracle + Oracle)<br>
+                    ✅ <strong>Heterogeneous:</strong> أنظمة DBMS مختلفة (مثل: Oracle + MySQL + SQL Server)
+                </div>
+            </div>
+
+            <div class="quiz-section">
+                <h3>السؤال 2: كيف ننشئ Database Link؟</h3>
+                <button class="quiz-button" onclick="toggleAnswer('answer2')">إظهار الإجابة</button>
+                <div class="answer" id="answer2">
+                    ✅ الأمر: <code>CREATE DATABASE LINK [name] USING '[service]';</code><br>
+                    مثال: <code>CREATE DATABASE LINK sales USING 'sales_us';</code>
+                </div>
+            </div>
+
+            <div class="quiz-section">
+                <h3>السؤال 3: ما هي فوائد قواعد البيانات الموزعة؟</h3>
+                <button class="quiz-button" onclick="toggleAnswer('answer3')">إظهار الإجابة</button>
+                <div class="answer" id="answer3">
+                    ✅ تذكر: <strong>FARCE</strong><br>
+                    • Fault Tolerance (تحمل الأخطاء)<br>
+                    • Availability (التوافرية)<br>
+                    • Reliability (الموثوقية)<br>
+                    • Control (التحكم)<br>
+                    • Efficiency (الكفاءة)
+                </div>
+            </div>
+
+            <div class="quiz-section">
+                <h3>السؤال 4: ما هي أنواع العمليات الموزعة؟</h3>
+                <button class="quiz-button" onclick="toggleAnswer('answer4')">إظهار الإجابة</button>
+                <div class="answer" id="answer4">
+                    ✅ الأنواع الأربعة:<br>
+                    1. Remote Query 🔍 (استعلام بعيد)<br>
+                    2. Remote Update ✏️ (تحديث بعيد)<br>
+                    3. Distributed Query 📊 (استعلام موزع)<br>
+                    4. Distributed Update 🔄 (تحديث موزع)
+                </div>
+            </div>
+
+            <div class="quiz-section">
+                <h3>السؤال 5: ما معنى Transparency؟</h3>
+                <button class="quiz-button" onclick="toggleAnswer('answer5')">إظهار الإجابة</button>
+                <div class="answer" id="answer5">
+                    ✅ الشفافية = إخفاء التعقيد عن المستخدم<br>
+                    المستخدم لا يحتاج معرفة التوزيع الفيزيائي للبيانات<br>
+                    يتعامل مع القواعد الموزعة كأنها قاعدة واحدة 🎭
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 12: Checklist -->
+        <h2 onclick="toggleSection(this)">✅ 12. قائمة المراجعة السريعة (Quick Review)</h2>
+        <div class="collapsible-content">
+            <div class="checklist">
+                <h3>☑️ تأكد من إتقان هذه النقاط:</h3>
+                <label><input type="checkbox"> أعرف الفرق بين Local, Remote, Distributed</label>
+                <label><input type="checkbox"> أفهم Homogeneous vs Heterogeneous</label>
+                <label><input type="checkbox"> أستطيع إنشاء Database Link</label>
+                <label><input type="checkbox"> أعرف أنواع العمليات الأربعة</label>
+                <label><input type="checkbox"> أفهم مفهوم Transparency</label>
+                <label><input type="checkbox"> أعرف بنية Client/Server</label>
+                <label><input type="checkbox"> أفهم دور Data Dictionary</label>
+                <label><input type="checkbox"> أعرف فوائد DDB (FARCE)</label>
+                <label><input type="checkbox"> أستطيع كتابة Remote Query</label>
+                <label><input type="checkbox"> أفهم Global Naming Convention</label>
+                <label><input type="checkbox"> أعرف المتطلبات (RAIN)</label>
+                <label><input type="checkbox"> أفهم أدوار المستخدمين الخمسة</label>
+            </div>
+        </div>
+
+        <!-- Section 13: Study Tips -->
+        <h2 onclick="toggleSection(this)">📚 13. نصائح الدراسة الذكية (Study Tips)</h2>
+        <div class="collapsible-content">
+            <div class="card">
+                <h3>⏰ تقنية Pomodoro:</h3>
+                <p><strong>25 دقيقة دراسة</strong> → 5 دقائق راحة → كرر 4 مرات → راحة طويلة 30 دقيقة</p>
+            </div>
+
+            <div class="card">
+                <h3>🎓 تقنية Feynman:</h3>
+                <ol>
+                    <li>اختر موضوع (مثل: Database Links)</li>
+                    <li>اشرحه لشخص لا يعرف شيئاً بكلمات بسيطة جداً</li>
+                    <li>حدد نقاط الضعف في شرحك</li>
+                    <li>راجع وبسّط أكثر</li>
+                </ol>
+            </div>
+
+            <div class="card">
+                <h3>🔄 التكرار المتباعد (Spaced Repetition):</h3>
+                <table>
+                    <tr>
+                        <th>اليوم</th>
+                        <th>النشاط</th>
+                    </tr>
+                    <tr><td>اليوم 1</td><td>📖 دراسة المادة</td></tr>
+                    <tr><td>اليوم 2</td><td>📝 مراجعة سريعة</td></tr>
+                    <tr><td>اليوم 4</td><td>📚 مراجعة</td></tr>
+                    <tr><td>اليوم 7</td><td>📋 مراجعة</td></tr>
+                    <tr><td>اليوم 14</td><td>✅ مراجعة نهائية</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 14: Final Summary -->
+        <h2 onclick="toggleSection(this)">🎯 14. الخلاصة النهائية (Final Summary)</h2>
+        <div class="collapsible-content">
+            <div class="card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white;">
+                <h3 style="color: white; font-size: 1.5em;">في 3 جمل:</h3>
+                <p style="font-size: 1.2em;">
+                    1️⃣ قواعد البيانات الموزعة = بيانات موزعة جغرافياً + تظهر كوحدة واحدة
+                </p>
+                <p style="font-size: 1.2em;">
+                    2️⃣ الهدف = توافرية عالية + موثوقية + أداء أفضل
+                </p>
+                <p style="font-size: 1.2em;">
+                    3️⃣ الآلية = روابط (Links) + شفافية (Transparency) + معاملات موزعة
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>📐 الصيغة السحرية:</h3>
+                <div style="text-align: center; font-size: 1.3em; font-weight: bold; color: #667eea; padding: 20px;">
+                    DDB = (Data₁ + Data₂ + ... + Dataₙ) × Links × Transparency
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Message -->
+        <div class="success-message">
+            ╔═══════════════════════════════════════╗<br>
+            ║  🎯 تذكر دائماً:  ║<br>
+            ║  ║<br>
+            ║  التكرار + الفهم + التطبيق = 💡 الإتقان  ║<br>
+            ║  ║<br>
+            ║  "Practice Makes Perfect"  ║<br>
+            ║  ║<br>
+            ║  🌟 بالتوفيق في دراستك! 🌟  ║<br>
+            ╚═══════════════════════════════════════╝
+        </div>
+    </div>
+
+    <script>
+        // Toggle individual sections
+        function toggleSection(element) {
+            const content = element.nextElementSibling;
+            content.classList.toggle('active');
+        }
+
+        // Toggle all sections
+        let allExpanded = false;
+        function toggleAll() {
+            const sections = document.querySelectorAll('.collapsible-content');
+            allExpanded = !allExpanded;
+            sections.forEach(section => {
+                if (allExpanded) {
+                    section.classList.add('active');
+                } else {
+                    section.classList.remove('active');
+                }
+            });
+        }
+
+        // Toggle quiz answers
+        function toggleAnswer(id) {
+            const answer = document.getElementById(id);
+            if (answer.style.display === 'block') {
+                answer.style.display = 'none';
+            } else {
+                answer.style.display = 'block';
+            }
+        }
+
+        // Auto-open first section on load
+        window.onload = function() {
+            document.querySelector('.collapsible-content').classList.add('active');
+        };
+    </script>
+</body>
+</html>
